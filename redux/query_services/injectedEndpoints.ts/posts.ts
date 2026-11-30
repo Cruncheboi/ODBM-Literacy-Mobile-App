@@ -1,6 +1,12 @@
-import { MasterPostRecord } from "@/definitions/posts";
+import { MasterPostRecord, Post, PostType } from "@/definitions/posts";
 import { databaseApi } from "../databaseApi";
 import { InitializeImageInfo } from "@/definitions/media";
+import {
+  KeysetCursor,
+  PostTypeFilterProps,
+  ServerFeedResponse,
+} from "@/definitions/api";
+import keysToCamel from "@/utility_functions/keysToCamel";
 
 export type PresignedAsset = {
   imageId: number;
@@ -88,6 +94,48 @@ const postsApi = databaseApi.injectEndpoints({
         body,
       }),
     }),
+    getUserPostsFeed: builder.infiniteQuery<
+      ServerFeedResponse<Post>,
+      PostTypeFilterProps,
+      KeysetCursor | null
+    >({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => {
+          const { data, hasMore } = lastPage;
+          if (data && data.length > 0 && hasMore) {
+            const { postId, timestamp } = data[data.length - 1];
+            return { lastId: postId, lastTimestamp: timestamp };
+          }
+        },
+      },
+      query: ({ queryArg, pageParam }) => {
+        let url = `posts/me?postType=${queryArg.postType}`;
+
+        if (pageParam) {
+          const { lastId, lastTimestamp } = pageParam;
+
+          if (lastTimestamp && lastId) {
+            url += `&lastTimestamp=${encodeURIComponent(lastTimestamp)}&lastId=${lastId}`;
+          }
+          return url;
+        }
+
+        return url;
+      },
+      providesTags: ["Testimonies", "Events"],
+      transformResponse: (res: ServerFeedResponse<Post>) => {
+        const { hasMore, data } = res;
+        const camelCasedData = keysToCamel(data) as Post[];
+
+        return {
+          hasMore,
+          data: camelCasedData.map((post) => ({
+            ...post,
+          })),
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -98,4 +146,5 @@ export const {
   useDeletePostMutation,
   useUpdatePostMutation,
   usePresignEditPostImagesMutation,
+  useGetUserPostsFeedInfiniteQuery,
 } = postsApi;

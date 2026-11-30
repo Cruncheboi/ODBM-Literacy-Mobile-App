@@ -16,7 +16,7 @@ import ErrorText from "@/components/errorText";
 import { createUserAccountInfo } from "@/redux/storageSync";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
-import { checkIfDisplayNameIsAvailable } from "@/firebase_functions/firebaseFunctions";
+// import { checkIfDisplayNameIsAvailable } from "@/firebase_functions/firebaseFunctions";
 import { debounce } from "lodash";
 import InfoText from "@/components/infoText";
 import cn from "@/utility_functions/cn";
@@ -168,36 +168,31 @@ const Register = () => {
         toast.error(
           `An error occurred while creating an account. \nError code: ${error.code}`,
         );
-        // Toast.show({
-        //   type: "error",
-        //   text1: `Error (${error.code})`,
-        //   text2: "An error occurred while creating an account",
-        // });
       }
     }
   };
 
   //
-  const displayNameCheckDebounced = useCallback(
-    debounce(async () => {
-      if (displayName === "") return;
-      console.log("checking...");
-      const isAvailable = await checkIfDisplayNameIsAvailable(displayName);
-      setDisplayNameAvailable(isAvailable);
-      console.log(isAvailable);
-      setLoadingDisplayNameCheck(false);
-    }, 2000),
-    [],
-  );
+  // const displayNameCheckDebounced = useCallback(
+  //   debounce(async () => {
+  //     if (displayName === "") return;
+  //     console.log("checking...");
+  //     const isAvailable = await checkIfDisplayNameIsAvailable(displayName);
+  //     setDisplayNameAvailable(isAvailable);
+  //     console.log(isAvailable);
+  //     setLoadingDisplayNameCheck(false);
+  //   }, 2000),
+  //   [],
+  // );
 
-  useEffect(() => {
-    setLoadingDisplayNameCheck(true);
-    displayNameCheckDebounced();
-  }, [displayName]);
+  // useEffect(() => {
+  //   setLoadingDisplayNameCheck(true);
+  //   displayNameCheckDebounced();
+  // }, [displayName]);
 
-  useEffect(() => {
-    console.log('"' + email + '"');
-  }, [email]);
+  // useEffect(() => {
+  //   console.log('"' + email + '"');
+  // }, [email]);
 
   // Update email and verify it is valid
   const handleEmail = (email: string) => {

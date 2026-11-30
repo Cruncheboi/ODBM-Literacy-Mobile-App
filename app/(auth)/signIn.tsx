@@ -12,7 +12,7 @@ import ErrorText from "@/components/errorText";
 import cn from "@/utility_functions/cn";
 import { router } from "expo-router";
 import { updateCurrentUserInfo } from "@/redux/storageSync";
-import { getCurrentUserInfo } from "@/firebase_functions/firebaseFunctions";
+// import { getCurrentUserInfo } from "@/firebase_functions/firebaseFunctions";
 
 const SignIn = () => {
   // Form values
@@ -35,12 +35,12 @@ const SignIn = () => {
     signInWithEmailAndPassword(auth, emailLowerCased, password)
       // Update user info and redirect to home page
       .then(async (userCredential) => {
-        setIsLoading(true);
-        const userInfo = await getCurrentUserInfo();
-        if (userInfo == null) return;
-        updateCurrentUserInfo(dispatch, userInfo);
-        dispatch(updateIsSignedIn(true));
-        setIsLoading(false);
+        // setIsLoading(true);
+        // const userInfo = await getCurrentUserInfo();
+        // if (userInfo == null) return;
+        // updateCurrentUserInfo(dispatch, userInfo);
+        // dispatch(updateIsSignedIn(true));
+        // setIsLoading(false);
         router.replace("/(tabs)/home");
       })
       .catch((error) => {

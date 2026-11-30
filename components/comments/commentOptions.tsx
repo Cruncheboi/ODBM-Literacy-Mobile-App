@@ -7,20 +7,16 @@ import { ContentOptionsProps } from "../posts/testimonyOptions";
 import { CommentPost } from "@/definitions/comments";
 import { useDeleteCommentMutation } from "@/redux/query_services/injectedEndpoints.ts/comments";
 import { EditCommentSearchParams } from "@/app/postActions/editComment";
+import BlockOptionButton from "../bottom_sheet/buttons/blockOptionButton";
 
 interface CommentOptionsProps extends ContentOptionsProps {
   content: CommentPost;
 }
 
-const CommentOptions = ({
-  content,
-  isOwner,
-  isAdmin,
-  setShowDeleteConfirmation,
-  showDeleteConfirmation,
-}: CommentOptionsProps) => {
+const CommentOptions = ({ content, isOwner, isAdmin }: CommentOptionsProps) => {
   const [deleteCommentMutation] = useDeleteCommentMutation();
-  const { commentId, body, postId } = content;
+  const { commentId, body, postId, authorFirebaseUid, postType, authorName } =
+    content;
   const strCommentId = String(commentId);
 
   const onEdit = () => {
@@ -50,18 +46,17 @@ const CommentOptions = ({
 
   return (
     <>
-      {isOwner && !showDeleteConfirmation && (
-        <EditOptionButton onEditPress={onEdit} />
-      )}
-      {(isOwner || isAdmin) && (
-        <DeleteOptionButton
-          onDelete={onDelete}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
-        />
-      )}
-      {!showDeleteConfirmation && !isOwner && (
-        <ReportOptionButton onReportPress={onReport} />
+      {isOwner && <EditOptionButton onEditPress={onEdit} />}
+      {(isOwner || isAdmin) && <DeleteOptionButton onDelete={onDelete} />}
+      {!isOwner && (
+        <>
+          <ReportOptionButton onReportPress={onReport} />
+          <BlockOptionButton
+            authorFirebaseId={authorFirebaseUid}
+            contentType={postType}
+            authorName={authorName}
+          />
+        </>
       )}
     </>
   );

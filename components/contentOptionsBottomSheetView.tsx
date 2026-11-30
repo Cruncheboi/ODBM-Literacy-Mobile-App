@@ -10,7 +10,7 @@ import EventOptions from "./posts/eventOptions";
 import CommentOptions from "./comments/commentOptions";
 
 interface ContentOptionsProps {
-  content?: Content | null;
+  content: Content;
   contentType: ContentType;
 }
 
@@ -18,16 +18,8 @@ const ContentOptionsBottomSheetView = ({
   content,
   contentType,
 }: ContentOptionsProps) => {
-  // Content does not exist or has not loaded yet
-  if (!content) {
-    return;
-  }
-
   const { authorFirebaseUid } = content;
-
-  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-
   const isOwner = authorFirebaseUid === auth.currentUser?.uid;
 
   const getIsAdmin = async () => {
@@ -47,8 +39,6 @@ const ContentOptionsBottomSheetView = ({
           content={content as TestimonyPost}
           isAdmin={isAdmin}
           isOwner={isOwner}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
         />
       )}
       {/** Event Options */}
@@ -57,8 +47,6 @@ const ContentOptionsBottomSheetView = ({
           content={content as EventPost}
           isAdmin={isAdmin}
           isOwner={isOwner}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
         />
       )}
       {/** Comment Options */}
@@ -67,8 +55,6 @@ const ContentOptionsBottomSheetView = ({
           content={content as CommentPost}
           isAdmin={isAdmin}
           isOwner={isOwner}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
         />
       )}
     </BottomSheetView>

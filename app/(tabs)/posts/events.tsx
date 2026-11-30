@@ -19,6 +19,10 @@ import { useGetEventsFeedInfiniteQuery } from "@/redux/query_services/injectedEn
 import { listEmptyComponent } from "@/components/posts/feed";
 import { EventPost } from "@/definitions/posts";
 import { getThemeFontColor } from "@/utility_functions/themeColor";
+import {
+  extractHasMore,
+  flattenFeedResponse,
+} from "@/utility_functions/normalizeFeedData";
 
 const Events = () => {
   const { colorScheme } = useColorScheme();
@@ -30,11 +34,8 @@ const Events = () => {
       { userAuthId: currentAuthId },
       { skip: !currentAuthId },
     );
-  const events = data?.pages?.flatMap((page) => page?.data ?? []) ?? [];
-  const hasMore =
-    data?.pages && data.pages.length > 0
-      ? (data.pages[data.pages.length - 1]?.hasMore ?? false)
-      : false;
+  const events = flattenFeedResponse(data?.pages);
+  const hasMore = extractHasMore(data?.pages);
 
   // FlashList state
   const flashListRef = useRef<FlashListRef<EventPost> | null>(null);

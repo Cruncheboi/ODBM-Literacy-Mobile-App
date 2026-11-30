@@ -7,20 +7,15 @@ import { CreateReportSearchParams } from "@/app/postActions/createReport";
 import { ContentOptionsProps } from "./testimonyOptions";
 import { useDeletePostMutation } from "@/redux/query_services/injectedEndpoints.ts/posts";
 import { EditPostSearchParams } from "@/app/postActions/editPost";
+import BlockOptionButton from "../bottom_sheet/buttons/blockOptionButton";
 
 interface EventOptionsProps extends ContentOptionsProps {
   content: EventPost;
 }
 
-const EventOptions = ({
-  content,
-  isOwner,
-  isAdmin,
-  setShowDeleteConfirmation,
-  showDeleteConfirmation,
-}: EventOptionsProps) => {
+const EventOptions = ({ content, isOwner, isAdmin }: EventOptionsProps) => {
   const [deleteEventMutation] = useDeletePostMutation();
-  const { postId } = content;
+  const { postId, authorFirebaseUid, authorName, postType } = content;
   const strPostId = String(postId);
 
   const onEdit = () => {
@@ -51,18 +46,17 @@ const EventOptions = ({
 
   return (
     <>
-      {isOwner && !showDeleteConfirmation && (
-        <EditOptionButton onEditPress={onEdit} />
-      )}
-      {(isOwner || isAdmin) && (
-        <DeleteOptionButton
-          onDelete={onDelete}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
-        />
-      )}
-      {!showDeleteConfirmation && !isOwner && (
-        <ReportOptionButton onReportPress={onReport} />
+      {isOwner && <EditOptionButton onEditPress={onEdit} />}
+      {(isOwner || isAdmin) && <DeleteOptionButton onDelete={onDelete} />}
+      {!isOwner && (
+        <>
+          <ReportOptionButton onReportPress={onReport} />
+          <BlockOptionButton
+            authorFirebaseId={authorFirebaseUid}
+            contentType={postType}
+            authorName={authorName}
+          />
+        </>
       )}
     </>
   );

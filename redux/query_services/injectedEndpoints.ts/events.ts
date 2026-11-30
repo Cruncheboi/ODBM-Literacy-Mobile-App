@@ -19,7 +19,7 @@ const eventsApi = databaseApi.injectEndpoints({
         initialPageParam: null,
         getNextPageParam: (lastPage) => {
           const { data, hasMore } = lastPage;
-          if (data && data.length === 0 && hasMore) {
+          if (data && data.length > 0 && hasMore) {
             const { postId, timestamp } = data[data.length - 1];
             return { lastId: postId, lastTimestamp: timestamp };
           }

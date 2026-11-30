@@ -1,5 +1,9 @@
 import useListScrollController from "@/hooks/useListScrollController";
-import { FlashList, ListRenderItemInfo } from "@shopify/flash-list";
+import {
+  FlashList,
+  FlashListRef,
+  ListRenderItemInfo,
+} from "@shopify/flash-list";
 import { useCallback, useRef } from "react";
 import { View, Text } from "react-native";
 import CustomSectionSeparator from "../customSectionSeparator";
@@ -29,7 +33,7 @@ const ReportedContentList = ({
   console.log(reporteditems);
 
   // FlashList state
-  const flashListRef = useRef<FlashList<GroupedModerationItem> | null>(null);
+  const flashListRef = useRef<FlashListRef<GroupedModerationItem> | null>(null);
   const { showScrollToButton, onScrollToPressed, onScroll } =
     useListScrollController(flashListRef);
 
@@ -99,7 +103,6 @@ const ReportedContentList = ({
         onEndReachedThreshold={0.5}
         refreshing={isFetching}
         onRefresh={onListRefreshed}
-        estimatedItemSize={230}
         ref={flashListRef}
         onScroll={onScroll}
       />

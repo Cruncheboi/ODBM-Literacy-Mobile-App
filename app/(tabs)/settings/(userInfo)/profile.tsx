@@ -65,7 +65,7 @@ const Profile = () => {
         {/* User ID Field */}
         <StyledLabel label="User ID" />
         <SecureTextInput
-          editable={false}
+          showSoftInputOnFocus={false}
           onChangeText={() => {}}
           value={
             auth.currentUser != null

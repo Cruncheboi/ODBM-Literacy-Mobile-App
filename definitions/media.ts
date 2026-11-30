@@ -1,3 +1,6 @@
+export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB upload limit
+export const MAX_PHOTOS_LIMIT = 5;
+
 export type ImageInfo = {
   id: number;
   url: string;
@@ -42,6 +45,3 @@ export type ExistingImage = {
 export type NonExistingImage = { isExisting: false } & CompressedImagePayload;
 
 export type ImageInfoEditable = ExistingImage | NonExistingImage;
-
-export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB upload limit
-export const MAX_PHOTOS_LIMIT = 5;

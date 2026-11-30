@@ -23,7 +23,7 @@ const SelectableButton = ({
 
   return (
     <TouchableOpacity onPress={handleSelectAction}>
-      <View className="h-14 flex-row items-center justify-start">
+      <View className="min-h-14 flex-row items-center justify-start">
         <View className="flex">
           {isSelected && (
             <MaterialIcons

@@ -23,7 +23,7 @@ const commentsApi = databaseApi.injectEndpoints({
         initialPageParam: null,
         getNextPageParam: (lastPage) => {
           const { data, hasMore } = lastPage;
-          if (data && data.length === 0 && hasMore) {
+          if (data && data.length > 0 && hasMore) {
             const { commentId, timestamp } = data[data.length - 1];
             return { lastId: commentId, lastTimestamp: timestamp };
           }

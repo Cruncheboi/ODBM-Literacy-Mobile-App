@@ -2,7 +2,7 @@ import { BottomSheetView } from "@gorhom/bottom-sheet";
 import clsx from "clsx";
 
 interface StyledBottomSheetViewProps {
-  children: React.ReactElement | React.ReactElement[];
+  children: React.ReactNode;
   className?: string;
 }
 

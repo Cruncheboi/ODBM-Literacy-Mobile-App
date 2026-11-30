@@ -4,7 +4,13 @@ import {
   useLocalSearchParams,
   useNavigation,
 } from "expo-router";
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  BackHandler,
+} from "react-native";
 import CustomBackButton from "@/components/customBackButton";
 import CustomSectionSeparator from "@/components/customSectionSeparator";
 import CommentCard from "@/components/commentCard";
@@ -20,11 +26,7 @@ import { CommentSearchParams } from "@/app/postActions/createComment";
 import ScrollToButton from "@/components/scrollToButton";
 import useListScrollController from "@/hooks/useListScrollController";
 import KebabIcon from "@/components/kebabIcon";
-import BottomSheet, {
-  BottomSheetBackdrop,
-  BottomSheetBackdropProps,
-  BottomSheetView,
-} from "@gorhom/bottom-sheet";
+import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import CustomBackground from "@/components/bottom_sheet/general/customBackground";
 import ContentOptionsBottomSheetView from "@/components/contentOptionsBottomSheetView";
 import { useGetCommentsFeedInfiniteQuery } from "@/redux/query_services/injectedEndpoints.ts/comments";
@@ -37,6 +39,7 @@ import EventPostDisplay from "@/components/posts/eventPost";
 import { Content } from "@/definitions/api";
 import { CommentPost } from "@/definitions/comments";
 import { auth } from "@/firebaseConfig";
+import CustomBottomSheetBackdrop from "@/components/bottom_sheet/general/backdrop";
 
 export type ViewPostSearchParams = {
   postId: string;
@@ -46,6 +49,7 @@ export type ViewPostSearchParams = {
 const ViewPost = () => {
   const { colorScheme } = useColorScheme();
   const navigation = useNavigation();
+  const [hasBlockedUser, sethasBlockedUser] = useState(new Set<number>());
 
   // POST DATA
   const { postId, postType } = useLocalSearchParams<ViewPostSearchParams>();
@@ -70,8 +74,8 @@ const ViewPost = () => {
     useListScrollController(flashListRef);
 
   // BOTTOM SHEET REFS
-  const bottomSheetRef = useRef<BottomSheet>(null);
-  const sheetIndexRef = useRef<number>(-1);
+  const bottomSheetRef = useRef<BottomSheetModal>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [bottomSheetContent, setBottomSheetContent] = useState<
     Content | null | undefined
   >(post);
@@ -88,31 +92,28 @@ const ViewPost = () => {
     }, [navigation, bottomSheetRef]),
   );
 
-  const handleSheetChanges = (index: number) => {
-    console.log("handleSheetChanges", index);
-    sheetIndexRef.current = index;
-  };
+  useEffect(() => {
+    if (!isModalOpen) return;
+    // Handle returning back to post from modal when user preforms device back navigation
+    const backSubscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        bottomSheetRef.current?.dismiss();
+        return true; // Prevents popping the route
+      },
+    );
+
+    return () => backSubscription.remove();
+  }, [isModalOpen]);
+
+  const handleSheetChanges = useCallback((index: number) => {
+    setIsModalOpen(index >= 0);
+  }, []);
 
   const onMoreOptionsPress = (post?: Content | null) => {
     setBottomSheetContent(post);
-    if (sheetIndexRef.current < 0) {
-      bottomSheetRef.current?.expand();
-    } else {
-      bottomSheetRef.current?.close();
-    }
+    bottomSheetRef.current?.present();
   };
-
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        opacity={0.5}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-      />
-    ),
-    [],
-  );
 
   // POST CALLBACKS
   const onEndReached = async () => {
@@ -205,11 +206,7 @@ const ViewPost = () => {
     },
     [comments],
   );
-  console.log("postType:", bottomSheetContent?.postType);
 
-  useEffect(() => {
-    console.log("postType changed to:", bottomSheetContent?.postType);
-  }, [bottomSheetContent]);
   const itemSeparatorComponent = useCallback(() => {
     return <View className="p-2" />;
   }, []);
@@ -242,12 +239,11 @@ const ViewPost = () => {
           isHidden={!showScrollToButton}
         />
       </View>
-      <BottomSheet
+      <BottomSheetModal
         ref={bottomSheetRef}
-        index={sheetIndexRef.current}
         onChange={handleSheetChanges}
         enablePanDownToClose
-        backdropComponent={renderBackdrop}
+        backdropComponent={CustomBottomSheetBackdrop}
         backgroundComponent={CustomBackground}
       >
         {bottomSheetContent ? (
@@ -260,7 +256,7 @@ const ViewPost = () => {
             <ActivityIndicator />
           </BottomSheetView>
         )}
-      </BottomSheet>
+      </BottomSheetModal>
     </View>
   );
 };

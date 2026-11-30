@@ -15,6 +15,12 @@ export interface ServerFeedResponse<T> {
   data: T[];
 }
 
+export interface PostTypeFilterProps {
+  postType: PostTypeFilter;
+}
+
 export type ContentType = PostType | CommentType;
 
 export type Content = Post | CommentPost;
+
+export type PostTypeFilter = "all" | PostType;

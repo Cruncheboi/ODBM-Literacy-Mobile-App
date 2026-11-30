@@ -9,6 +9,7 @@ import { CreateReportSearchParams } from "@/app/postActions/createReport";
 import { StrictOmit } from "@/definitions/api";
 import { useDeletePostMutation } from "@/redux/query_services/injectedEndpoints.ts/posts";
 import { EditPostSearchParams } from "@/app/postActions/editPost";
+import BlockOptionButton from "../bottom_sheet/buttons/blockOptionButton";
 
 export interface ContentOptionsProps extends StrictOmit<
   DeleteOptionsProps,
@@ -26,11 +27,9 @@ const TestimonyOptions = ({
   content,
   isOwner,
   isAdmin,
-  setShowDeleteConfirmation,
-  showDeleteConfirmation,
 }: TestimonyOptionsProps) => {
   const [deleteTestimonyMutation] = useDeletePostMutation();
-  const { postId } = content;
+  const { postId, authorFirebaseUid, authorName, postType } = content;
   const strPostId = String(postId);
 
   const onEdit = () => {
@@ -64,18 +63,17 @@ const TestimonyOptions = ({
 
   return (
     <>
-      {isOwner && !showDeleteConfirmation && (
-        <EditOptionButton onEditPress={onEdit} />
-      )}
-      {(isOwner || isAdmin) && (
-        <DeleteOptionButton
-          onDelete={onDelete}
-          setShowDeleteConfirmation={setShowDeleteConfirmation}
-          showDeleteConfirmation={showDeleteConfirmation}
-        />
-      )}
-      {!showDeleteConfirmation && !isOwner && (
-        <ReportOptionButton onReportPress={onReport} />
+      {isOwner && <EditOptionButton onEditPress={onEdit} />}
+      {(isOwner || isAdmin) && <DeleteOptionButton onDelete={onDelete} />}
+      {!isOwner && (
+        <>
+          <ReportOptionButton onReportPress={onReport} />
+          <BlockOptionButton
+            authorFirebaseId={authorFirebaseUid}
+            contentType={postType}
+            authorName={authorName}
+          />
+        </>
       )}
     </>
   );

@@ -1,6 +1,6 @@
 import CustomOpacityButton from "@/components/customOpacityButton";
 import { useColorScheme } from "nativewind";
-import { View, Text, Switch } from "react-native";
+import { View, Switch } from "react-native";
 import { signOut } from "firebase/auth";
 import { auth } from "@/firebaseConfig";
 import { useAppDispatch } from "@/redux/hooks";
@@ -8,6 +8,11 @@ import { resetUser, updateIsSignedIn } from "@/redux/features/usersSlice";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { checkIfIsAdmin } from "@/firebase_functions/firebaseFunctions";
+import StyledLabel from "@/components/styledLabel";
+import {
+  getSpotlightColor,
+  getThemeHighlightColor,
+} from "@/utility_functions/themeColor";
 
 const Settings = () => {
   const { colorScheme, toggleColorScheme } = useColorScheme();
@@ -39,10 +44,19 @@ const Settings = () => {
   return (
     <View className="py-safe flex flex-1 items-center justify-start bg-primary px-6">
       <View className="flex-row gap-5">
-        <Text className="text-lg dark:text-white">Switch Default Theme</Text>
+        <StyledLabel
+          className="text-lg font-semibold"
+          label="Switch Default Theme"
+        />
         <Switch
-          value={colorScheme == "light"}
+          value={colorScheme === "light"}
           onValueChange={toggleColorScheme}
+          trackColor={{
+            false: getSpotlightColor("dark"),
+            true: getSpotlightColor("light"),
+          }}
+          thumbColor={getThemeHighlightColor(colorScheme)}
+          ios_backgroundColor={getSpotlightColor("dark")}
         />
       </View>
       <CustomOpacityButton
@@ -50,7 +64,12 @@ const Settings = () => {
         onPress={() => {
           router.push("/(tabs)/settings/(userInfo)/profile");
         }}
-        // textStyles="text-odbm-gray"
+      />
+      <CustomOpacityButton
+        title="Your Data"
+        onPress={() => {
+          router.push("/(tabs)/settings/(userInfo)/userData");
+        }}
       />
       {showAdminContent && (
         <CustomOpacityButton
@@ -58,14 +77,9 @@ const Settings = () => {
           onPress={() => {
             router.push("/(tabs)/settings/(admin)/reports");
           }}
-          // textStyles="text-odbm-gray"
         />
       )}
-      <CustomOpacityButton
-        title="Sign Out"
-        onPress={signOutUser}
-        // textStyles="text-odbm-gray"
-      />
+      <CustomOpacityButton title="Sign Out" onPress={signOutUser} />
     </View>
   );
 };

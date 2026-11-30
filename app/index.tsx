@@ -8,15 +8,19 @@ export default function Index() {
   const rootNavigationState = useRootNavigationState();
   const navigatorReady = rootNavigationState?.key;
 
+  // useEffect(() => {
+  //   router.replace("/(tabs)/home");
+  // }, []);
+
   // Manage user route based on authentication status
-  useEffect(() => {
-    if (!navigatorReady) return;
-    if (isSignedIn) {
-      router.replace("/(tabs)/home");
-    } else {
-      router.replace("/signIn");
-    }
-  }, [navigatorReady]);
+  // useEffect(() => {
+  //   if (!navigatorReady) return;
+  //   if (isSignedIn) {
+  //     router.replace("/(tabs)/home");
+  //   } else {
+  //     router.replace("/signIn");
+  //   }
+  // }, [navigatorReady]);
 
   return (
     <View className="flex-1 items-center justify-around bg-primary">

@@ -1,4 +1,4 @@
-import Card from "@/components/postCard";
+import PostCard from "@/components/postCard";
 import CustomSectionSeparator from "@/components/customSectionSeparator";
 import { auth } from "@/firebaseConfig";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
@@ -19,6 +19,10 @@ import { getThemeFontColor } from "@/utility_functions/themeColor";
 import { useGetTestimoniesFeedInfiniteQuery } from "@/redux/query_services/injectedEndpoints.ts/testimonies";
 import { TestimonyPost } from "@/definitions/posts";
 import { listEmptyComponent } from "@/components/posts/feed";
+import {
+  extractHasMore,
+  flattenFeedResponse,
+} from "@/utility_functions/normalizeFeedData";
 
 const Index = () => {
   const { colorScheme } = useColorScheme();
@@ -30,11 +34,8 @@ const Index = () => {
       { userAuthId: currentAuthId },
       { skip: !currentAuthId },
     );
-  const testimonies = data?.pages?.flatMap((page) => page?.data ?? []) ?? [];
-  const hasMore =
-    data?.pages && data.pages.length > 0
-      ? (data.pages[data.pages.length - 1]?.hasMore ?? false)
-      : false;
+  const testimonies = flattenFeedResponse(data?.pages);
+  const hasMore = extractHasMore(data?.pages);
 
   // FlashList state
   const flashListRef = useRef<FlashListRef<TestimonyPost> | null>(null);
@@ -42,10 +43,9 @@ const Index = () => {
     useListScrollController(flashListRef);
 
   const renderListItem = ({ item }: ListRenderItemInfo<TestimonyPost>) => {
-    return <Card post={item} />;
+    return <PostCard post={item} />;
   };
 
-  // FLASHLIST CALLBACKS
   const onEndReached = async () => {
     console.log("last doc reached.");
     if (!hasMore || isFetching) return;

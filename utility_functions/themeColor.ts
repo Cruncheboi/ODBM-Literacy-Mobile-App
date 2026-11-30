@@ -36,6 +36,10 @@ export const getAccentColor = (colorScheme: ColorScheme) => {
   return colorScheme == "dark" ? "#173A64" : "#D5E2E9";
 };
 
+export const getSpotlightColor = (colorScheme: ColorScheme) => {
+  return colorScheme == "dark" ? "#3f3f3f" : "#dddddd";
+};
+
 export const getThemeHighlightColor = (colorScheme: ColorScheme) =>
   colorScheme == "dark" ? "#FAB432" : "#6DACDE";
 

@@ -1,8 +1,14 @@
 import "@/global.css";
-import { router, Stack } from "expo-router";
+import {
+  router,
+  Stack,
+  useRootNavigationState,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -21,6 +27,7 @@ import {
 } from "@react-navigation/native";
 import { cssInterop } from "nativewind";
 import { Image } from "expo-image";
+import { User } from "firebase/auth";
 
 cssInterop(Image, {
   className: "style",
@@ -30,10 +37,43 @@ const persistor = persistStore(store);
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
+  const [user, setUser] = useState<User | null>(null);
+  const [initializing, setInitializing] = useState(true);
+
+  // router
+  const router = useRouter();
+  const segments = useSegments();
+  const navigationState = useRootNavigationState();
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+      setUser(currentUser);
+      setInitializing(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // 2. Handle redirects safely based on current route segments
+  useEffect(() => {
+    // Wait until auth finishes checking and router is mounted
+    if (initializing || !navigationState?.key) return;
+
+    const inAuthGroup = segments[0] === "(auth)";
+
+    if (user && inAuthGroup) {
+      // Logged in, but still on a sign-in/sign-up screen -> go home
+      router.replace("/(tabs)/home");
+    } else if (!user && !inAuthGroup) {
+      // Logged out, and trying to view a protected screen -> go to sign in
+      router.replace("/(auth)/signIn");
+    }
+  }, [user, initializing, segments, navigationState?.key]);
 
   const [loaded, error] = useFonts({
     "Bounded Black": require("@/assets/fonts/Bounded Black.ttf"),
   });
+
   useEffect(() => {
     if (loaded || error) {
       SplashScreen.hideAsync();
@@ -59,19 +99,19 @@ export default function RootLayout() {
   };
   const currentTheme = colorScheme === "dark" ? darkTheme : lightTheme;
 
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
-      if (user) {
-        router.replace("/(tabs)/home");
-        console.log("redirecting to home...");
-      } else {
-        router.replace("/(auth)/signIn");
-        console.log("redirecting to sign in...");
-      }
-    });
+  // useEffect(() => {
+  //   const unsubscribe = auth.onAuthStateChanged((user) => {
+  //     if (user) {
+  //       router.replace("/(tabs)/home");
+  //       console.log("redirecting to home...");
+  //     } else {
+  //       router.replace("/(auth)/signIn");
+  //       console.log("redirecting to sign in...");
+  //     }
+  //   });
 
-    return () => unsubscribe();
-  }, []);
+  //   return () => unsubscribe();
+  // }, []);
 
   if (!loaded && !error) {
     return null;
