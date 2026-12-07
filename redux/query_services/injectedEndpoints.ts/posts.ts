@@ -110,7 +110,7 @@ const postsApi = databaseApi.injectEndpoints({
         },
       },
       query: ({ queryArg, pageParam }) => {
-        let url = `posts/me?postType=${queryArg.postType}`;
+        let url = `posts/me?postTypeFilter=${queryArg.postTypeFilter}`;
 
         if (pageParam) {
           const { lastId, lastTimestamp } = pageParam;
@@ -123,7 +123,19 @@ const postsApi = databaseApi.injectEndpoints({
 
         return url;
       },
-      providesTags: ["Testimonies", "Events"],
+      providesTags: (result, error, queryArg) => {
+        const { postTypeFilter } = queryArg;
+        if (postTypeFilter === "all") {
+          return [
+            { type: "Testimonies" as const, id: "me" },
+            { type: "Events" as const, id: "me" },
+          ];
+        } else if (postTypeFilter === "testimony") {
+          return [{ type: "Testimonies" as const, id: "me" }];
+        } else {
+          return [{ type: "Events" as const, id: "me" }];
+        }
+      },
       transformResponse: (res: ServerFeedResponse<Post>) => {
         const { hasMore, data } = res;
         const camelCasedData = keysToCamel(data) as Post[];

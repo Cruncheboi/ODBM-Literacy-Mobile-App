@@ -1,6 +1,5 @@
 import "@/global.css";
 import {
-  router,
   Stack,
   useRootNavigationState,
   useRouter,
@@ -32,6 +31,11 @@ import { User } from "firebase/auth";
 cssInterop(Image, {
   className: "style",
 });
+SplashScreen.setOptions({
+  duration: 1000,
+  fade: true,
+});
+SplashScreen.preventAutoHideAsync();
 
 const persistor = persistStore(store);
 
@@ -54,7 +58,7 @@ export default function RootLayout() {
     return () => unsubscribe();
   }, []);
 
-  // 2. Handle redirects safely based on current route segments
+  // Handle redirects safely based on current route segments
   useEffect(() => {
     // Wait until auth finishes checking and router is mounted
     if (initializing || !navigationState?.key) return;
@@ -64,9 +68,11 @@ export default function RootLayout() {
     if (user && inAuthGroup) {
       // Logged in, but still on a sign-in/sign-up screen -> go home
       router.replace("/(tabs)/home");
+      SplashScreen.hide();
     } else if (!user && !inAuthGroup) {
       // Logged out, and trying to view a protected screen -> go to sign in
       router.replace("/(auth)/signIn");
+      SplashScreen.hide();
     }
   }, [user, initializing, segments, navigationState?.key]);
 
@@ -85,33 +91,19 @@ export default function RootLayout() {
     ...DarkTheme,
     colors: {
       ...DarkTheme.colors,
-      background: "#222222", // Match your dark grey background
-      card: "#0f0f0f", // Match your tab bar background
+      background: "#222222",
+      card: "#0f0f0f",
     },
   };
   const lightTheme = {
     ...DefaultTheme,
     colors: {
       ...DefaultTheme.colors,
-      background: "#f5f5f5", // Match your dark grey background
-      card: "#f5f5f5", // Match your tab bar background
+      background: "#f5f5f5",
+      card: "#f5f5f5",
     },
   };
   const currentTheme = colorScheme === "dark" ? darkTheme : lightTheme;
-
-  // useEffect(() => {
-  //   const unsubscribe = auth.onAuthStateChanged((user) => {
-  //     if (user) {
-  //       router.replace("/(tabs)/home");
-  //       console.log("redirecting to home...");
-  //     } else {
-  //       router.replace("/(auth)/signIn");
-  //       console.log("redirecting to sign in...");
-  //     }
-  //   });
-
-  //   return () => unsubscribe();
-  // }, []);
 
   if (!loaded && !error) {
     return null;

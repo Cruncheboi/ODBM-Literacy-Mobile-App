@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/redux/hooks";
-import { router, useRootNavigationState } from "expo-router";
+import { Redirect, router, useRootNavigationState } from "expo-router";
 import { useEffect } from "react";
 import { Text, View, Image, TouchableHighlight } from "react-native";
 
@@ -23,12 +23,13 @@ export default function Index() {
   // }, [navigatorReady]);
 
   return (
-    <View className="flex-1 items-center justify-around bg-primary">
-      <Image
-        source={require("@/assets/images/our-daily-bread-logo.png")}
-        className="size-48"
-        resizeMode="contain"
-      />
-    </View>
+    // <View className="flex-1 items-center justify-around bg-primary">
+    //   <Image
+    //     source={require("@/assets/images/our-daily-bread-logo.png")}
+    //     className="size-48"
+    //     resizeMode="contain"
+    //   />
+    // </View>
+    <Redirect href="/(auth)/signIn" />
   );
 }

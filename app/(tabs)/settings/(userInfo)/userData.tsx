@@ -17,11 +17,10 @@ type ContentViewOption = "blocks" | "posts" | "comments";
 const UserData = () => {
   const { colorScheme } = useColorScheme();
   const [contentView, setContentView] = useState<ContentViewOption>("posts");
-  const [postType, setPostType] = useState<PostTypeFilter>("all");
+  const [postTypeFilter, setPostTypeFilter] = useState<PostTypeFilter>("all");
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
 
   const isPostsSelected = useMemo(() => contentView === "posts", [contentView]);
-  // const isPostsSelected = useMemo(() => contentView === "posts", [postType]);
   const isBlocksSelected = useMemo(
     () => contentView === "blocks",
     [contentView],
@@ -42,7 +41,7 @@ const UserData = () => {
 
   const handlePostSelect = useCallback((type: PostTypeFilter) => {
     setContentView("posts");
-    setPostType(type);
+    setPostTypeFilter(type);
   }, []);
 
   return (
@@ -70,7 +69,7 @@ const UserData = () => {
           </View>
         </View>
       </View>
-      {isPostsSelected && <PostList postType={postType} />}
+      {isPostsSelected && <PostList postTypeFilter={postTypeFilter} />}
       <BottomSheetModal
         ref={bottomSheetModalRef}
         enablePanDownToClose
@@ -90,19 +89,19 @@ const UserData = () => {
           />
           <View className="rounded-lg bg-bgColor-spotlight px-4">
             <SelectableButton
-              isSelected={postType === "all" && isPostsSelected}
+              isSelected={postTypeFilter === "all" && isPostsSelected}
               handleSelectAction={() => handlePostSelect("all")}
             >
               <StyledLabel label="All" />
             </SelectableButton>
             <SelectableButton
-              isSelected={postType === "testimony" && isPostsSelected}
+              isSelected={postTypeFilter === "testimony" && isPostsSelected}
               handleSelectAction={() => handlePostSelect("testimony")}
             >
               <StyledLabel label="Testimonies" />
             </SelectableButton>
             <SelectableButton
-              isSelected={postType === "event" && isPostsSelected}
+              isSelected={postTypeFilter === "event" && isPostsSelected}
               handleSelectAction={() => handlePostSelect("event")}
             >
               <StyledLabel label="Events" />

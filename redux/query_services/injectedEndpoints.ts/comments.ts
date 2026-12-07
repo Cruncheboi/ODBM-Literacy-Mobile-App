@@ -74,6 +74,7 @@ const commentsApi = databaseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, arg) => [
         { type: "Comments", id: arg.postId },
+        { type: "Comments", id: "me" },
       ],
     }),
     updateComment: builder.mutation<
@@ -87,6 +88,7 @@ const commentsApi = databaseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, arg) => [
         { type: "Comments", id: arg.postId },
+        { type: "Comments", id: "me" },
       ],
     }),
     deleteComment: builder.mutation<
@@ -99,7 +101,56 @@ const commentsApi = databaseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, arg) => [
         { type: "Comments", id: arg.postId },
+        { type: "Comments", id: "me" },
       ],
+    }),
+    getUserCommentsFeed: builder.infiniteQuery<
+      ServerFeedResponse<CommentPost>,
+      undefined,
+      KeysetCursor | null
+    >({
+      infiniteQueryOptions: {
+        initialPageParam: null,
+        getNextPageParam: (lastPage) => {
+          const { data, hasMore } = lastPage;
+          if (data && data.length > 0 && hasMore) {
+            const { commentId, timestamp } = data[data.length - 1];
+            return { lastId: commentId, lastTimestamp: timestamp };
+          }
+        },
+      },
+      query: ({ pageParam }) => {
+        let url = `/comments/me`;
+
+        if (pageParam) {
+          const { lastId, lastTimestamp } = pageParam;
+
+          if (lastTimestamp && lastId) {
+            url += `&lastTimestamp=${encodeURIComponent(lastTimestamp)}&lastId=${lastId}`;
+          }
+          return url;
+        }
+
+        return url;
+      },
+      providesTags: () => [
+        {
+          type: "Comments" as const,
+          id: "me",
+        },
+      ],
+      transformResponse: (res: ServerFeedResponse<CommentPost>) => {
+        const { hasMore, data } = res;
+        const camelCasedData = keysToCamel(data) as CommentPost[];
+
+        return {
+          hasMore,
+          data: camelCasedData.map((comment) => ({
+            ...comment,
+            postType: "comment",
+          })),
+        };
+      },
     }),
   }),
   overrideExisting: true,

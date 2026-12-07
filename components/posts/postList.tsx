@@ -18,9 +18,9 @@ import {
 } from "@/utility_functions/normalizeFeedData";
 import { PostTypeFilterProps } from "@/definitions/api";
 
-const PostList = ({ postType }: PostTypeFilterProps) => {
+const PostList = ({ postTypeFilter }: PostTypeFilterProps) => {
   const { data, isFetching, isError, fetchNextPage, refetch } =
-    useGetUserPostsFeedInfiniteQuery({ postType });
+    useGetUserPostsFeedInfiniteQuery({ postTypeFilter });
 
   const posts = flattenFeedResponse(data?.pages);
   const hasMore = extractHasMore(data?.pages);
