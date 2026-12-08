@@ -16,7 +16,7 @@ export interface ServerFeedResponse<T> {
 }
 
 export interface PostTypeFilterProps {
-  postType: PostTypeFilter;
+  postTypeFilter: PostTypeFilter;
 }
 
 export type ContentType = PostType | CommentType;
