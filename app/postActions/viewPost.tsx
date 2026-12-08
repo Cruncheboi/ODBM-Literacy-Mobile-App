@@ -14,7 +14,7 @@ import {
 import CustomBackButton from "@/components/customBackButton";
 import CustomSectionSeparator from "@/components/customSectionSeparator";
 import CommentCard from "@/components/commentCard";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   FlashList,
   FlashListRef,
@@ -40,6 +40,7 @@ import { Content } from "@/definitions/api";
 import { CommentPost } from "@/definitions/comments";
 import { auth } from "@/firebaseConfig";
 import CustomBottomSheetBackdrop from "@/components/bottom_sheet/general/backdrop";
+import { listEmptyComponent } from "@/components/posts/feed";
 
 export type ViewPostSearchParams = {
   postId: string;
@@ -49,13 +50,12 @@ export type ViewPostSearchParams = {
 const ViewPost = () => {
   const { colorScheme } = useColorScheme();
   const navigation = useNavigation();
-  const [hasBlockedUser, sethasBlockedUser] = useState(new Set<number>());
 
   // POST DATA
   const { postId, postType } = useLocalSearchParams<ViewPostSearchParams>();
   const numericPostId = parseInt(postId, 10);
   const postQuery = useGetPostQuery(postType, numericPostId);
-  const post = postQuery.data;
+  const post = useMemo(() => postQuery.data, [postQuery]);
 
   // COMMENT DATA
   const commentsQuery = useGetCommentsFeedInfiniteQuery({
@@ -117,8 +117,8 @@ const ViewPost = () => {
 
   // POST CALLBACKS
   const onEndReached = async () => {
-    console.log("last doc reached.");
     if (commentsQuery.isFetching || !hasMore) return;
+    console.log("end reached, loading more comments.");
     commentsQuery.fetchNextPage();
   };
 
@@ -138,7 +138,7 @@ const ViewPost = () => {
   };
 
   // Header component
-  const renderPostSection = () => {
+  const renderPostSection = useMemo(() => {
     if (!post || isNaN(numericPostId)) {
       if (!postQuery.isFetching) {
         console.log(postQuery.error, numericPostId, postType);
@@ -167,7 +167,7 @@ const ViewPost = () => {
               Comments
             </Text>
           </View>
-          {/* Button to add a post */}
+          {/* Button to add a comment */}
           <TouchableOpacity className="p-2" onPress={onAddCommentPressed}>
             <FontAwesome6
               name="plus"
@@ -178,7 +178,7 @@ const ViewPost = () => {
         </View>
       </>
     );
-  };
+  }, [post, postQuery]);
 
   const ListEmptyComponent = useCallback(() => {
     if (commentsQuery.isFetching) {
@@ -231,7 +231,7 @@ const ViewPost = () => {
         onEndReached={onEndReached}
         onEndReachedThreshold={0.3}
         ref={flashListRef}
-        // onScroll={onScroll}
+        onScroll={onScroll}
       />
       <View className="relative flex">
         <ScrollToButton

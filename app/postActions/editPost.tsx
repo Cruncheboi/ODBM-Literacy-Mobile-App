@@ -8,7 +8,7 @@ import StyledEditPostBackground, {
 import StyledLabel from "@/components/styledLabel";
 import { PostType } from "@/definitions/posts";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, ScrollView } from "react-native";
 import { useGetPostQuery } from "./viewPost";
 import {
@@ -24,6 +24,7 @@ import {
 import { selectAndCompress } from "@/utility_functions/images/compression";
 import ImageManager from "@/components/images/imageManager";
 import { uploadImagesToBackblaze } from "@/utility_functions/images/upload";
+import { LocalAssetRecord } from "@/utility_functions/images/mediaLoader";
 
 export type EditPostSearchParams = {
   postId: string;
@@ -51,27 +52,14 @@ const EditPost = () => {
   const [presignEditPostImages] = usePresignEditPostImagesMutation();
   const postResult = useGetPostQuery(postType, numericPostId);
   const post = postResult.data;
-  // Handle when there is no post to display
-  if (!post) {
-    if (postResult.isFetching) {
-      return (
-        <StyledEditPostBackground>
-          <StyledLabel label="Loading the details of your perfect post!" />
-        </StyledEditPostBackground>
-      );
-    } else {
-      return (
-        <View>
-          <StyledLabel label="Post was unable to load." />
-        </View>
-      );
-    }
-  }
 
   // Post info and actions
-  const { title: oldTitle, body: oldBody, images: oldImages } = post;
+  const oldTitle = post?.title ?? "";
+  const oldBody = post?.body ?? "";
+  const oldImages = post?.images ?? [];
+
   const oldYoutubeUrl = useMemo(
-    () => (post.postType === "event" && post.youtubeId ? post.youtubeId : ""),
+    () => (post?.postType === "event" && post.youtubeId ? post.youtubeId : ""),
     [post],
   );
   const initialImages: ExistingImage[] = useMemo(
@@ -83,9 +71,24 @@ const EditPost = () => {
   const [title, setTitle] = useState(oldTitle);
   const [body, setBody] = useState(oldBody);
   const [youtubeUrl, setYoutubeUrl] = useState(oldYoutubeUrl);
-
   const [selectedImages, setSelectedImages] =
     useState<ImageInfoEditable[]>(initialImages);
+
+  // Sync form inputs once when `post` arrives (if it wasn't cached on first mount)
+  const hasHydratedForm = useRef(false);
+  useEffect(() => {
+    if (post && !hasHydratedForm.current) {
+      setTitle(post.title);
+      setBody(post.body);
+      setYoutubeUrl(
+        post.postType === "event" && post.youtubeId ? post.youtubeId : "",
+      );
+      setSelectedImages(
+        post.images?.map((image) => ({ isExisting: true, ...image })) ?? [],
+      );
+      hasHydratedForm.current = true;
+    }
+  }, [post]);
 
   // Validation
   const hasValidTitle = useMemo(
@@ -113,13 +116,16 @@ const EditPost = () => {
       (image, index) => image.isExisting && image.id === oldImages[index].id,
     );
   }, [selectedImages, oldImages]);
+  const allImagesCompressed = useMemo(
+    () =>
+      selectedImages.findIndex(
+        (image) => !image.isExisting && image.isCompressing,
+      ) === -1,
+    [selectedImages],
+  );
   const hasModifiedPost =
     hasChangedTitle || hasChangedBody || hasChangedYtUrl || hasModifiedImages;
   const isEditable = status !== "submitting" && !postResult.isFetching;
-  const allImagesCompressed =
-    selectedImages.findIndex(
-      (image) => !image.isExisting && image.isCompressing,
-    ) === -1;
 
   const onPostSubmit = async () => {
     if (
@@ -232,6 +238,31 @@ const EditPost = () => {
     }
   }, [hasTouched]);
 
+  const imagePickerAssetToggled = useCallback(
+    (asset: LocalAssetRecord) => {
+      selectAndCompress(asset, selectedImages, setSelectedImages);
+    },
+    [selectedImages, setSelectedImages],
+  );
+
+  // Handle when there is no post to display
+  if (!post) {
+    if (postResult.isFetching) {
+      return (
+        <StyledEditPostBackground>
+          <StyledLabel label="Loading the details of your perfect post!" />
+        </StyledEditPostBackground>
+      );
+    } else {
+      return (
+        <View>
+          <StyledLabel label="Post was unable to load." />
+        </View>
+      );
+    }
+  }
+
+  // Display post editor
   return (
     <CustomHeader title="Edit Your Post">
       <ScrollView
@@ -272,9 +303,7 @@ const EditPost = () => {
           initialImages={initialImages}
           selectedImages={selectedImages}
           setSelectedImages={setSelectedImages}
-          onToggleAsset={(asset) => {
-            selectAndCompress(asset, selectedImages, setSelectedImages);
-          }}
+          onToggleAsset={imagePickerAssetToggled}
           disabled={status === "submitting"}
         />
         {/** Manage Images */}

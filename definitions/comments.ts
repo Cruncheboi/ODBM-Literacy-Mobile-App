@@ -1,3 +1,5 @@
+import { PostType } from "./posts";
+
 export interface MasterCommentRecord {
   commentId: number;
   postId: number;
@@ -6,6 +8,7 @@ export interface MasterCommentRecord {
   authorFirebaseUid: string;
   authorName: string;
   body: string;
+  parentPostType: PostType;
 }
 
 export type CommentType = "comment";

@@ -1,10 +1,10 @@
-import PostCard from "@/components/postCard";
+import { PostCard } from "@/components/postCard";
 import CustomSectionSeparator from "@/components/customSectionSeparator";
 import { auth } from "@/firebaseConfig";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
 import { useColorScheme } from "nativewind";
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Octicons from "@expo/vector-icons/Octicons";
 import {
@@ -34,17 +34,27 @@ const Index = () => {
       { userAuthId: currentAuthId },
       { skip: !currentAuthId },
     );
-  const testimonies = flattenFeedResponse(data?.pages);
-  const hasMore = extractHasMore(data?.pages);
+  const testimonies = useMemo(() => flattenFeedResponse(data?.pages), [data]);
+  const hasMore = useMemo(() => extractHasMore(data?.pages), [data]);
 
   // FlashList state
   const flashListRef = useRef<FlashListRef<TestimonyPost> | null>(null);
   const { showScrollToButton, onScrollToPressed, onScroll } =
     useListScrollController(flashListRef);
 
-  const renderListItem = ({ item }: ListRenderItemInfo<TestimonyPost>) => {
-    return <PostCard post={item} />;
-  };
+  const renderListItem = useCallback(
+    ({ item }: ListRenderItemInfo<TestimonyPost>) => {
+      return <PostCard post={item} />;
+    },
+    [],
+  );
+
+  const emptyComponent = useMemo(
+    () => listEmptyComponent(isFetching, isError),
+    [isFetching, isError],
+  );
+
+  const listSeparator = useCallback(() => <CustomSectionSeparator />, []);
 
   const onEndReached = async () => {
     console.log("last doc reached.");
@@ -106,8 +116,8 @@ const Index = () => {
           className="w-full bg-primary"
           data={testimonies}
           renderItem={renderListItem}
-          ListEmptyComponent={() => listEmptyComponent(isFetching, isError)}
-          ItemSeparatorComponent={() => <CustomSectionSeparator />}
+          ListEmptyComponent={emptyComponent}
+          ItemSeparatorComponent={listSeparator}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
           refreshing={isFetching}

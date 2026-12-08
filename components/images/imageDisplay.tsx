@@ -42,10 +42,11 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
   const [imageWidth, setImageWidth] = useState(windowWidth);
   const imageHeight = windowWidth;
   const imageUrls = useMemo(() => images.map(({ url }) => url), [images]);
+  const isDataSaverEnabled = useMemo(() => true, []);
   const imageCounterOpacity = useSharedValue(0);
   const { isReady, unlockedKeys, unlockKey } = useDataSaverCache(
     imageUrls,
-    true,
+    isDataSaverEnabled,
   );
 
   const onImagePressed = (index: number) => {
@@ -93,7 +94,7 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
   }
 
   const dismissModal = useCallback(() => {
-    bottomSheetRef.current?.forceClose();
+    bottomSheetRef.current?.close();
   }, []);
 
   // Track modal close state

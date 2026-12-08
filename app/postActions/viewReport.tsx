@@ -5,7 +5,13 @@ import {
 } from "expo-router";
 import { View, Text, ActivityIndicator, BackHandler } from "react-native";
 import CustomBackButton from "@/components/customBackButton";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   FlashList,
   FlashListRef,
@@ -28,6 +34,10 @@ import {
 import { ReportHistoryItem } from "@/definitions/moderation";
 import { ContentType } from "@/definitions/api";
 import CustomBottomSheetBackdrop from "@/components/bottom_sheet/general/backdrop";
+import {
+  extractHasMore,
+  flattenFeedResponse,
+} from "@/utility_functions/normalizeFeedData";
 
 export type ViewReportSearchParams = {
   postId: string;
@@ -56,9 +66,11 @@ const ViewReport = () => {
       postId: numericPostId,
     });
 
-  const reports: ReportHistoryItem[] =
-    data?.pages.flatMap((data) => data.data) ?? [];
-  const hasMore = data?.pages[data?.pages.length - 1].hasMore;
+  const reports = useMemo(
+    () => flattenFeedResponse<ReportHistoryItem>(data?.pages),
+    [data],
+  );
+  const hasMore = useMemo(() => extractHasMore(data?.pages), [data]);
 
   // Flashlist state
   const flashListRef = useRef<FlashListRef<ReportHistoryItem> | null>(null);
@@ -96,7 +108,6 @@ const ViewReport = () => {
   }, [isModalOpen]);
 
   const handleSheetChanges = useCallback((index: number) => {
-    console.log("handleSheetChanges", index);
     setIsModalOpen(index >= 0);
   }, []);
 
@@ -129,13 +140,21 @@ const ViewReport = () => {
     );
   }, [isFetching]);
 
-  const renderItem = ({ item }: ListRenderItemInfo<ReportHistoryItem>) => {
-    return <ReportCard report={item} />;
-  };
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<ReportHistoryItem>) => {
+      return <ReportCard report={item} />;
+    },
+    [],
+  );
 
-  const itemSeparatorComponent = () => {
+  const itemSeparatorComponent = useCallback(() => {
     return <View className="p-2" />;
-  };
+  }, []);
+
+  const listHeaderComponent = useMemo(
+    () => <ReportedContentSection content={reportedPost.data} />,
+    [reportedPost.data],
+  );
 
   return (
     <View className="py-safe-offset-3 flex flex-1 bg-primary px-4">
@@ -146,9 +165,7 @@ const ViewReport = () => {
       </View>
       <FlashList
         stickyHeaderHiddenOnScroll={true}
-        ListHeaderComponent={() => (
-          <ReportedContentSection content={reportedPost.data} />
-        )}
+        ListHeaderComponent={listHeaderComponent}
         ItemSeparatorComponent={itemSeparatorComponent}
         ListEmptyComponent={ListEmptyComponent}
         data={reports}

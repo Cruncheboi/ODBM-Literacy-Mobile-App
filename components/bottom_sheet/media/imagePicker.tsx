@@ -11,7 +11,13 @@ import {
 } from "@gorhom/bottom-sheet";
 import { FlashList, ListRenderItemInfo } from "@shopify/flash-list";
 import { useColorScheme, vars } from "nativewind";
-import React, { forwardRef, useMemo, useRef, useState } from "react";
+import React, {
+  forwardRef,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   View,
   Image,
@@ -87,51 +93,54 @@ export const ImagePicker = ({
     setLoading(false);
   };
 
-  const renderItem = ({ item }: ListRenderItemInfo<LocalAssetRecord>) => {
-    const selectedIndex = selectedImages.findIndex(
-      (val) => !val.isExisting && val.localAssetId === item.localAssetId,
-    );
-    const isChecked = selectedIndex !== -1;
-    const isCompressing =
-      selectedImages[selectedIndex] &&
-      !selectedImages[selectedIndex].isExisting &&
-      selectedImages[selectedIndex].isCompressing;
+  const renderItem = useCallback(
+    ({ item }: ListRenderItemInfo<LocalAssetRecord>) => {
+      const selectedIndex = selectedImages.findIndex(
+        (val) => !val.isExisting && val.localAssetId === item.localAssetId,
+      );
+      const isChecked = selectedIndex !== -1;
+      const isCompressing =
+        selectedImages[selectedIndex] &&
+        !selectedImages[selectedIndex].isExisting &&
+        selectedImages[selectedIndex].isCompressing;
 
-    return (
-      <View className="relative aspect-square flex-1 items-center justify-center">
-        {isChecked && !isCompressing && (
-          <View className="absolute right-2 top-2 z-10 items-center justify-center rounded-lg bg-black/10 px-[1px]">
-            <FontAwesome
-              name="check"
-              size={24}
-              color={getThemeHighlightColor(colorScheme)}
+      return (
+        <View className="relative aspect-square flex-1 items-center justify-center">
+          {isChecked && !isCompressing && (
+            <View className="absolute right-2 top-2 z-10 items-center justify-center rounded-lg bg-black/10 px-[1px]">
+              <FontAwesome
+                name="check"
+                size={24}
+                color={getThemeHighlightColor(colorScheme)}
+              />
+            </View>
+          )}
+          {isChecked && isCompressing && (
+            <View className="absolute right-1/2 top-1/2 z-10 -translate-y-1/2 translate-x-1/2">
+              <ActivityIndicator
+                size="large"
+                color={getThemeHighlightColor(colorScheme)}
+              />
+            </View>
+          )}
+          <TouchableOpacity
+            onPress={() => onToggleAsset(item)}
+            activeOpacity={0.8}
+          >
+            {/* Image Frame */}
+            <Image
+              style={vars({
+                "--column-width": `${COLUMN_SIZE}px`,
+              })}
+              source={{ uri: item.uri }}
+              className={`h-[--column-width] w-[--column-width]`}
             />
-          </View>
-        )}
-        {isChecked && isCompressing && (
-          <View className="absolute right-1/2 top-1/2 z-10 -translate-y-1/2 translate-x-1/2">
-            <ActivityIndicator
-              size="large"
-              color={getThemeHighlightColor(colorScheme)}
-            />
-          </View>
-        )}
-        <TouchableOpacity
-          onPress={() => onToggleAsset(item)}
-          activeOpacity={0.8}
-        >
-          {/* Image Frame */}
-          <Image
-            style={vars({
-              "--column-width": `${COLUMN_SIZE}px`,
-            })}
-            source={{ uri: item.uri }}
-            className={`h-[--column-width] w-[--column-width]`}
-          />
-        </TouchableOpacity>
-      </View>
-    );
-  };
+          </TouchableOpacity>
+        </View>
+      );
+    },
+    [selectedImages, colorScheme],
+  );
 
   const handleEndReached = async () => {
     if (loading) return;
@@ -142,14 +151,29 @@ export const ImagePicker = ({
     setLoading(false);
   };
 
-  const emptyGalleryComponent = () => (
-    <View className="flex flex-1 items-center justify-start p-4">
-      <StyledLabel label="No images to display." />
-      <StyledLabel
-        label="Have images? Check allowed permissions for the ODBM Literacy app in device settings."
-        className="text-slate-400"
-      />
-    </View>
+  const emptyGalleryComponent = useMemo(
+    () => (
+      <View className="flex flex-1 items-center justify-start p-4">
+        <StyledLabel label="No images to display." />
+        <StyledLabel
+          label="Have images? Check allowed permissions for the ODBM Literacy app in device settings."
+          className="text-slate-400"
+        />
+      </View>
+    ),
+    [],
+  );
+
+  const listFooterComponent = useMemo(
+    () =>
+      loading ? (
+        <ActivityIndicator
+          size="large"
+          color={getThemeFontColor(colorScheme)}
+          className="pb-safe"
+        />
+      ) : undefined,
+    [loading, colorScheme],
   );
 
   return (
@@ -174,7 +198,7 @@ export const ImagePicker = ({
         enableOverDrag={true}
         enableDynamicSizing={false}
       >
-        {!loading && gallery.length === 0 && emptyGalleryComponent()}
+        {!loading && gallery.length === 0 && emptyGalleryComponent}
         <View className="min-h-14 flex-row items-center justify-start px-4">
           <MaterialIcons
             name="close"
@@ -204,15 +228,7 @@ export const ImagePicker = ({
           renderScrollComponent={CustomScrollComponent}
           extraData={selectedImages}
           onEndReached={handleEndReached}
-          ListFooterComponent={
-            loading ? (
-              <ActivityIndicator
-                size="large"
-                color={getThemeFontColor(colorScheme)}
-                className="pb-safe"
-              />
-            ) : undefined
-          }
+          ListFooterComponent={listFooterComponent}
         />
       </BottomSheetModal>
     </>

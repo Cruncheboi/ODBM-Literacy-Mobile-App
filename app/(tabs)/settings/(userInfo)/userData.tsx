@@ -1,5 +1,6 @@
 import CustomBottomSheetBackdrop from "@/components/bottom_sheet/general/backdrop";
 import CustomBackground from "@/components/bottom_sheet/general/customBackground";
+import CommentsList from "@/components/comments/commentsList";
 import CustomBackButton from "@/components/customBackButton";
 import PostList from "@/components/posts/postList";
 import SelectableButton from "@/components/selectableButton";
@@ -45,7 +46,7 @@ const UserData = () => {
   }, []);
 
   return (
-    <View className="py-safe flex flex-1 bg-primary">
+    <View className="pt-safe flex flex-1 bg-primary">
       <View className="border-b-2 border-borderColor-primary px-2 py-3">
         {/* Header */}
         <View className="flex flex-row items-center px-4">
@@ -70,6 +71,7 @@ const UserData = () => {
         </View>
       </View>
       {isPostsSelected && <PostList postTypeFilter={postTypeFilter} />}
+      {isCommentsSelected && <CommentsList />}
       <BottomSheetModal
         ref={bottomSheetModalRef}
         enablePanDownToClose

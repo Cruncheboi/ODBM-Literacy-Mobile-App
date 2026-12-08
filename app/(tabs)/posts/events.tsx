@@ -1,10 +1,10 @@
-import Card from "@/components/postCard";
+import { PostCard } from "@/components/postCard";
 import CustomSectionSeparator from "@/components/customSectionSeparator";
 import { auth } from "@/firebaseConfig";
 import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
 import { router } from "expo-router";
 import { useColorScheme } from "nativewind";
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import {
   FlashList,
@@ -34,8 +34,8 @@ const Events = () => {
       { userAuthId: currentAuthId },
       { skip: !currentAuthId },
     );
-  const events = flattenFeedResponse(data?.pages);
-  const hasMore = extractHasMore(data?.pages);
+  const events = useMemo(() => flattenFeedResponse(data?.pages), [data]);
+  const hasMore = useMemo(() => extractHasMore(data?.pages), [data]);
 
   // FlashList state
   const flashListRef = useRef<FlashListRef<EventPost> | null>(null);
@@ -43,14 +43,24 @@ const Events = () => {
     useListScrollController(flashListRef);
 
   // Flashlist components
-  const renderListItem = ({ item }: ListRenderItemInfo<EventPost>) => {
-    return <Card post={item} />;
-  };
+  const renderListItem = useCallback(
+    ({ item }: ListRenderItemInfo<EventPost>) => {
+      return <PostCard post={item} />;
+    },
+    [],
+  );
+
+  const emptyComponent = useMemo(
+    () => listEmptyComponent(isFetching, isError),
+    [isFetching, isError],
+  );
+
+  const listSeparator = useCallback(() => <CustomSectionSeparator />, []);
 
   // FlashList callbacks
   const onEndReached = async () => {
-    console.log("last doc reached.");
     if (!hasMore || isFetching) return;
+    console.log("last doc reached.");
     fetchNextPage();
   };
 
@@ -74,7 +84,7 @@ const Events = () => {
   };
 
   return (
-    <View className="py-safe flex flex-1 bg-primary">
+    <View className="pt-safe flex flex-1 bg-primary">
       <View className="border-b-2 border-textColor-primary px-4 py-3">
         {/* Header */}
         <View className="flex h-12 flex-row items-center px-2">
@@ -107,9 +117,9 @@ const Events = () => {
           contentContainerClassName="w-full flex py-3"
           data={events}
           renderItem={renderListItem}
-          ListEmptyComponent={() => listEmptyComponent(isFetching, isError)}
+          ListEmptyComponent={emptyComponent}
           className="w-full bg-primary"
-          ItemSeparatorComponent={() => <CustomSectionSeparator />}
+          ItemSeparatorComponent={listSeparator}
           onEndReached={onEndReached}
           onEndReachedThreshold={0.5}
           refreshing={isFetching}

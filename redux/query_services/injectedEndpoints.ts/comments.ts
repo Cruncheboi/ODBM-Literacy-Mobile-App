@@ -106,7 +106,7 @@ const commentsApi = databaseApi.injectEndpoints({
     }),
     getUserCommentsFeed: builder.infiniteQuery<
       ServerFeedResponse<CommentPost>,
-      undefined,
+      void,
       KeysetCursor | null
     >({
       infiniteQueryOptions: {
@@ -161,11 +161,5 @@ export const {
   useCreateCommentMutation,
   useUpdateCommentMutation,
   useDeleteCommentMutation,
+  useGetUserCommentsFeedInfiniteQuery,
 } = commentsApi;
-
-// const getCommentCacheType = (postType: PostType) => {
-//   if (postType === "testimony") {
-//     return "TestimonyComments" as const;
-//   }
-//   return "EventComments" as const;
-// };

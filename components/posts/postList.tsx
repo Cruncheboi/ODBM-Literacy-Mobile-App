@@ -7,7 +7,7 @@ import {
 import { View } from "react-native";
 import CustomSectionSeparator from "../customSectionSeparator";
 import { listEmptyComponent } from "./feed";
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import PostCard from "../postCard";
 import { Post } from "@/definitions/posts";
 import ScrollToButton from "../scrollToButton";
@@ -29,9 +29,9 @@ const PostList = ({ postTypeFilter }: PostTypeFilterProps) => {
   const flashListRef = useRef<FlashListRef<Post> | null>(null);
   const { showScrollToButton, onScrollToPressed, onScroll } =
     useListScrollController(flashListRef);
-  const renderListItem = ({ item }: ListRenderItemInfo<Post>) => {
+  const renderListItem = useCallback(({ item }: ListRenderItemInfo<Post>) => {
     return <PostCard post={item} />;
-  };
+  }, []);
 
   const onEndReached = async () => {
     console.log("last doc reached.");
@@ -45,6 +45,13 @@ const PostList = ({ postTypeFilter }: PostTypeFilterProps) => {
     }
   };
 
+  const itemSeparator = useCallback(() => <CustomSectionSeparator />, []);
+
+  const emptyComponent = useMemo(
+    () => listEmptyComponent(isFetching, isError),
+    [isFetching, isError],
+  );
+
   return (
     <View className="relative flex-1 bg-primary">
       <FlashList
@@ -52,8 +59,8 @@ const PostList = ({ postTypeFilter }: PostTypeFilterProps) => {
         className="w-full bg-primary"
         data={posts}
         renderItem={renderListItem}
-        ListEmptyComponent={() => listEmptyComponent(isFetching, isError)}
-        ItemSeparatorComponent={() => <CustomSectionSeparator />}
+        ListEmptyComponent={emptyComponent}
+        ItemSeparatorComponent={itemSeparator}
         onEndReached={onEndReached}
         onEndReachedThreshold={0.5}
         refreshing={isFetching}

@@ -12,7 +12,7 @@ interface Props {
   isReported?: boolean;
 }
 
-const PostCard = ({ post, isReported }: Props) => {
+export const PostCard = ({ post, isReported }: Props) => {
   const { colorScheme } = useColorScheme();
   const { postId, timestamp, postType, authorName, title, body, images } = post;
   const strPostId = String(postId);

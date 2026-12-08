@@ -46,6 +46,10 @@ const StyledTextInput = ({
         className={cn("flex-1 text-textColor-body", inputClassName)}
         placeholderClassName="opacity-70"
         placeholderTextColor={getThemeFontColor(colorScheme)}
+        maxLength={maxLen}
+        showSoftInputOnFocus={showSoftInputOnFocus}
+        editable={editable}
+        multiline={multiline}
         {...textInputProps}
       />
       {children}
