@@ -60,6 +60,7 @@ const Reports = () => {
     }
   }, []);
 
+  console.log("Reports:", reportStatus);
   return (
     <View className="py-safe flex flex-1 bg-primary">
       <View className="border-b-2 border-borderColor-primary px-2 py-3">

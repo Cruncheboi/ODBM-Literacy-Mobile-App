@@ -5,6 +5,7 @@ import CustomBackButton from "@/components/customBackButton";
 import PostList from "@/components/posts/postList";
 import SelectableButton from "@/components/selectableButton";
 import StyledLabel from "@/components/styledLabel";
+import BlocksList from "@/components/user/blocksList";
 import { PostTypeFilter } from "@/definitions/api";
 import { getThemeFontColor } from "@/utility_functions/themeColor";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -72,6 +73,7 @@ const UserData = () => {
       </View>
       {isPostsSelected && <PostList postTypeFilter={postTypeFilter} />}
       {isCommentsSelected && <CommentsList />}
+      {isBlocksSelected && <BlocksList />}
       <BottomSheetModal
         ref={bottomSheetModalRef}
         enablePanDownToClose

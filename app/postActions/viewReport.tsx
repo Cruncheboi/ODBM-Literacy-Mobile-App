@@ -1,4 +1,5 @@
 import {
+  router,
   useFocusEffect,
   useLocalSearchParams,
   useNavigation,
@@ -30,25 +31,40 @@ import {
   useGetAdminSingleEventQuery,
   useGetAdminSingleTestimonyQuery,
   useGetReportsFromContentFeedInfiniteQuery,
+  useResolveReportMutation,
 } from "@/redux/query_services/injectedEndpoints.ts/moderation";
-import { ReportHistoryItem } from "@/definitions/moderation";
+import {
+  ReportAction,
+  ReportHistoryItem,
+  ReportStatus,
+} from "@/definitions/moderation";
 import { ContentType } from "@/definitions/api";
 import CustomBottomSheetBackdrop from "@/components/bottom_sheet/general/backdrop";
 import {
   extractHasMore,
   flattenFeedResponse,
 } from "@/utility_functions/normalizeFeedData";
+import CustomSectionSeparator from "@/components/customSectionSeparator";
+import StyledButton from "@/components/styledButton";
+import StyledLabel from "@/components/styledLabel";
+import LoadingIndicatorModal from "@/components/bottom_sheet/general/loadingIndicatorModal";
+import cn from "@/utility_functions/cn";
+import { useColorScheme } from "nativewind";
 
 export type ViewReportSearchParams = {
   postId: string;
   commentId: string;
   contentType: ContentType;
+  status: ReportStatus;
 };
 
 const ViewReport = () => {
+  const { colorScheme } = useColorScheme();
   const navigation = useNavigation();
-  const { postId, commentId, contentType } =
+  const { postId, commentId, contentType, status } =
     useLocalSearchParams<ViewReportSearchParams>();
+  const [resolveReport] = useResolveReportMutation();
+  const [resolvingReport, setResolvingReport] = useState(false);
 
   // Reported Post data
   const numericPostId = parseInt(postId, 10);
@@ -58,7 +74,7 @@ const ViewReport = () => {
     numericPostId,
     numericCommentId,
   );
-
+  console.log(status);
   // Report data
   const { data, isFetching, fetchNextPage, refetch } =
     useGetReportsFromContentFeedInfiniteQuery({
@@ -151,19 +167,96 @@ const ViewReport = () => {
     return <View className="p-2" />;
   }, []);
 
+  const handleReportAction = useCallback(
+    async (action: ReportAction) => {
+      try {
+        setResolvingReport(true);
+        await resolveReport({
+          postId: numericPostId,
+          commentId: numericCommentId,
+          action,
+          parentPostId: reportedPost.data?.postId ?? -1,
+          contentType: contentType,
+        }).unwrap();
+        router.dismissTo("/(tabs)/settings/(admin)/reports");
+      } finally {
+        setResolvingReport(false);
+      }
+    },
+    [numericPostId, commentId],
+  );
+
+  const isContentRemoved = useMemo(
+    () => reportedPost.data?.contentStatus === "removed",
+    [reportedPost],
+  );
+
+  // Display reported content with admin actions
   const listHeaderComponent = useMemo(
-    () => <ReportedContentSection content={reportedPost.data} />,
-    [reportedPost.data],
+    () => (
+      <>
+        <ReportedContentSection content={reportedPost.data} />
+        {status === "resolved" && (
+          <StyledLabel label="Current Status: " className="mb-2 font-semibold">
+            <StyledLabel
+              label={
+                reportedPost.data
+                  ? isContentRemoved
+                    ? "REMOVED"
+                    : "APPROVED"
+                  : "loading..."
+              }
+              className={cn(
+                isContentRemoved ? "text-red-800" : "text-green-600",
+                "underline",
+              )}
+            />
+          </StyledLabel>
+        )}
+        <View className="flex flex-row">
+          <StyledButton
+            className="mr-2 flex-1 bg-green-600"
+            label={<StyledLabel label="Approve" className="font-semibold" />}
+            onPress={() => handleReportAction("approve")}
+            disabled={resolvingReport}
+          />
+          <StyledButton
+            className="flex-1 bg-red-800"
+            label={
+              <StyledLabel
+                label="Remove"
+                className={cn(
+                  colorScheme === "light" && "text-white",
+                  "font-semibold",
+                )}
+              />
+            }
+            onPress={() => handleReportAction("remove")}
+            disabled={resolvingReport}
+          />
+        </View>
+        <CustomSectionSeparator />
+        <View className="mb-2 flex flex-row">
+          <View className="flex-1">
+            <Text className="text-xl font-semibold text-odbm-blue-600 dark:text-gray-200">
+              Reports
+            </Text>
+          </View>
+        </View>
+      </>
+    ),
+    [reportedPost, resolvingReport, status],
   );
 
   return (
-    <View className="py-safe-offset-3 flex flex-1 bg-primary px-4">
+    <View className="py-safe-offset-3 flex flex-1 bg-primary">
       {/* Header */}
-      <View className="flex h-14 flex-row items-center justify-between">
+      <View className="mx-4 flex h-14 flex-row items-center justify-between">
         <CustomBackButton />
-        <KebabIcon className="p-2" onPress={onKebabPress} />
+        <KebabIcon className="py-2" onPress={onKebabPress} />
       </View>
       <FlashList
+        contentContainerClassName="px-4"
         stickyHeaderHiddenOnScroll={true}
         ListHeaderComponent={listHeaderComponent}
         ItemSeparatorComponent={itemSeparatorComponent}
@@ -183,6 +276,7 @@ const ViewReport = () => {
           isHidden={!showScrollToButton}
         />
       </View>
+      <LoadingIndicatorModal isModalOpen={resolvingReport} />
       <BottomSheetModal
         ref={bottomSheetRef}
         onChange={handleSheetChanges}

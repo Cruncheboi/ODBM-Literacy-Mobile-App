@@ -14,7 +14,7 @@ const usersApi = databaseApi.injectEndpoints({
         method: "POST",
         body: bodyData,
       }),
-      invalidatesTags: ["Testimonies", "Events", "Comments"],
+      invalidatesTags: ["Testimonies", "Events", "Comments", "Blocks"],
     }),
     unblockUser: builder.mutation<
       { message: string },
@@ -25,7 +25,7 @@ const usersApi = databaseApi.injectEndpoints({
         method: "DELETE",
         body: bodyData,
       }),
-      invalidatesTags: ["Testimonies", "Events", "Comments"],
+      invalidatesTags: ["Testimonies", "Events", "Comments", "Blocks"],
     }),
     getBlockedUsersFeed: builder.infiniteQuery<
       ServerFeedResponse<BlockedUserRecord>,

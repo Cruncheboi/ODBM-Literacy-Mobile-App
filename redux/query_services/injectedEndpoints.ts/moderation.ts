@@ -1,6 +1,10 @@
 import { CommentPost } from "@/definitions/comments";
 import { databaseApi } from "../databaseApi";
-import { KeysetCursor, ServerFeedResponse } from "@/definitions/api";
+import {
+  ContentType,
+  KeysetCursor,
+  ServerFeedResponse,
+} from "@/definitions/api";
 import {
   Filter,
   GroupedModerationItem,
@@ -10,8 +14,11 @@ import {
   ReportStatus,
   UserReport,
   AdminCommentPost,
+  ReportAction,
+  AdminEventPost,
+  AdminTestimonyPost,
 } from "@/definitions/moderation";
-import { EventPost, TestimonyPost } from "@/definitions/posts";
+import { EventPost, Post, TestimonyPost } from "@/definitions/posts";
 import keysToCamel from "@/utility_functions/keysToCamel";
 
 export interface ReportedContentFeedQueryArgs {
@@ -135,28 +142,32 @@ const moderationApi = databaseApi.injectEndpoints({
         method: "POST",
         body: newReportData,
       }),
+      invalidatesTags: ["Reported", "Report"],
     }),
     getAdminSingleTestimony: builder.query<
-      TestimonyPost,
-      Pick<TestimonyPost, "postId">
+      AdminTestimonyPost,
+      Pick<AdminTestimonyPost, "postId">
     >({
       query: ({ postId }) => `moderation/posts/testimony/${postId}`,
       providesTags: (result, error, queryArg) => [
         { type: "ReportedPost", id: queryArg.postId },
       ],
-      transformResponse: (res: TestimonyPost) => {
-        const camelCasedData = keysToCamel(res) as TestimonyPost;
+      transformResponse: (res: AdminTestimonyPost) => {
+        const camelCasedData = keysToCamel(res) as AdminTestimonyPost;
         camelCasedData.postType = "testimony";
         return camelCasedData;
       },
     }),
-    getAdminSingleEvent: builder.query<EventPost, Pick<EventPost, "postId">>({
+    getAdminSingleEvent: builder.query<
+      AdminEventPost,
+      Pick<AdminEventPost, "postId">
+    >({
       query: ({ postId }) => `moderation/posts/event/${postId}`,
       providesTags: (result, error, queryArg) => [
         { type: "ReportedPost", id: queryArg.postId },
       ],
-      transformResponse: (res: EventPost) => {
-        const camelCasedData = keysToCamel(res) as EventPost;
+      transformResponse: (res: AdminEventPost) => {
+        const camelCasedData = keysToCamel(res) as AdminEventPost;
         camelCasedData.postType = "event";
         return camelCasedData;
       },
@@ -175,6 +186,35 @@ const moderationApi = databaseApi.injectEndpoints({
         return camelCasedData;
       },
     }),
+    resolveReport: builder.mutation<
+      { message: string },
+      Pick<Post, "postId"> &
+        Pick<CommentPost, "commentId"> & {
+          action: ReportAction;
+          contentType: ContentType;
+          parentPostId: number;
+        }
+    >({
+      query: ({ contentType, parentPostId, ...body }) => ({
+        url: "moderation/action",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (result, error, queryArg) => {
+        const { contentType, parentPostId } = queryArg;
+        const isComment = contentType === "comment";
+        const isEvent = contentType === "event";
+
+        return [
+          "Reported",
+          isComment
+            ? { type: "Comments", id: parentPostId }
+            : isEvent
+              ? "Events"
+              : "Testimonies",
+        ];
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -186,4 +226,5 @@ export const {
   useGetAdminSingleCommentQuery,
   useGetAdminSingleEventQuery,
   useGetAdminSingleTestimonyQuery,
+  useResolveReportMutation,
 } = moderationApi;

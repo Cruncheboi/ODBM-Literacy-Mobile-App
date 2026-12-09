@@ -56,6 +56,27 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
     bottomSheetRef.current?.present();
   };
 
+  const renderImage = useCallback(
+    (item: string, index: number) => {
+      return (
+        <DataSaverImage
+          cacheKey={item}
+          isUnlocked={unlockedKeys.has(item)}
+          onUnlock={unlockKey}
+          style={{
+            width: imageWidth,
+            height: imageHeight,
+          }}
+          uri={item}
+          contentFit="cover"
+          imageHash={images[index].imageHash}
+          fileSizeLabel={formatFileSize(images[index].contentLength)}
+        />
+      );
+    },
+    [unlockedKeys, windowHeight, windowWidth, images],
+  );
+
   // Allows fading animation
   const imageCounterAnimatedStyle = useAnimatedStyle(() => ({
     opacity: imageCounterOpacity.value,
@@ -131,6 +152,32 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
     [currentIndexModalViewer, imageUrls],
   );
 
+  const renderModalImage = useCallback(
+    (item: string, index: number) => {
+      return (
+        <DataSaverImage
+          cacheKey={item}
+          isUnlocked={unlockedKeys.has(item)}
+          onUnlock={unlockKey}
+          style={{
+            ...getContainedDimensions(
+              { height: windowHeight, width: windowWidth },
+              {
+                height: images[index].height,
+                width: images[index].width,
+              },
+            ),
+          }}
+          uri={item}
+          contentFit="contain"
+          imageHash={images[index].imageHash}
+          fileSizeLabel={formatFileSize(images[index].contentLength)}
+        />
+      );
+    },
+    [unlockedKeys, windowHeight, windowWidth, images],
+  );
+
   return (
     <>
       <View
@@ -185,25 +232,7 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
                 windowSize={windowSize}
                 pageSpacing={16}
                 onSingleTap={({ index }) => onImagePressed(index)}
-                renderItem={(item, index) => {
-                  return (
-                    <DataSaverImage
-                      cacheKey={item}
-                      isUnlocked={unlockedKeys.has(item)}
-                      onUnlock={unlockKey}
-                      style={{
-                        width: imageWidth,
-                        height: imageHeight,
-                      }}
-                      uri={item}
-                      contentFit="cover"
-                      imageHash={images[index].imageHash}
-                      fileSizeLabel={formatFileSize(
-                        images[index].contentLength,
-                      )}
-                    />
-                  );
-                }}
+                renderItem={renderImage}
               />
             </>
           )}
@@ -246,30 +275,7 @@ const ImageDisplay = ({ images }: ImageDisplayProps) => {
                   }}
                   pageSpacing={16}
                   renderContainer={renderModalContainer}
-                  renderItem={(item, index) => {
-                    return (
-                      <DataSaverImage
-                        cacheKey={item}
-                        isUnlocked={unlockedKeys.has(item)}
-                        onUnlock={unlockKey}
-                        style={{
-                          ...getContainedDimensions(
-                            { height: windowHeight, width: windowWidth },
-                            {
-                              height: images[index].height,
-                              width: images[index].width,
-                            },
-                          ),
-                        }}
-                        uri={item}
-                        contentFit="contain"
-                        imageHash={images[index].imageHash}
-                        fileSizeLabel={formatFileSize(
-                          images[index].contentLength,
-                        )}
-                      />
-                    );
-                  }}
+                  renderItem={renderModalImage}
                 />
               </BottomSheetView>
             </BottomSheetModal>

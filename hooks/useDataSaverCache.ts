@@ -49,6 +49,9 @@ export function useDataSaverCache(
       next.add(cacheKey);
       return next;
     });
+
+    // Explicitly prefetch to disk so the download finishes even if the user navigates away
+    Image.prefetch(cacheKey).catch(() => {});
   }, []);
 
   return { unlockedKeys, unlockKey, isReady };

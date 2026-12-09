@@ -216,7 +216,7 @@ const ViewPost = () => {
       {/* Header */}
       <View className="mx-4 flex h-14 flex-row items-center justify-between">
         <CustomBackButton />
-        <KebabIcon className="p-2" onPress={() => onMoreOptionsPress(post)} />
+        <KebabIcon className="py-2" onPress={() => onMoreOptionsPress(post)} />
       </View>
       <FlashList
         contentContainerClassName="px-4"

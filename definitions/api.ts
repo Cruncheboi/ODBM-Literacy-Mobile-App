@@ -19,8 +19,8 @@ export interface PostTypeFilterProps {
   postTypeFilter: PostTypeFilter;
 }
 
-export type ContentType = PostType | CommentType;
-
 export type Content = Post | CommentPost;
+export type ContentType = PostType | CommentType;
+export type ContentStatus = "active" | "draft" | "deleted" | "removed";
 
 export type PostTypeFilter = "all" | PostType;

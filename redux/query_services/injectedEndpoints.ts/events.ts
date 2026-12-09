@@ -1,6 +1,5 @@
 import { databaseApi } from "../databaseApi";
 import { KeysetCursor, ServerFeedResponse } from "@/definitions/api";
-import { ImageUpdate } from "@/definitions/media";
 import { EventPost } from "@/definitions/posts";
 import keysToCamel from "@/utility_functions/keysToCamel";
 

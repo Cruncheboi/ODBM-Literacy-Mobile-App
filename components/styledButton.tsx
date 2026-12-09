@@ -19,7 +19,7 @@ const StyledButton = ({
   return (
     <TouchableOpacity
       className={cn(
-        "flex w-full flex-row items-center justify-center rounded-md border border-gray-400 bg-bgColor-primary",
+        "flex min-h-11 w-full flex-row items-center justify-center rounded-md border border-gray-400 bg-bgColor-primary",
         disabled && "disabled:opacity-60",
         className,
       )}

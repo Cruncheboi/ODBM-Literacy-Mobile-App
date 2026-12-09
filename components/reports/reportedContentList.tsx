@@ -4,7 +4,7 @@ import {
   FlashListRef,
   ListRenderItemInfo,
 } from "@shopify/flash-list";
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { View, Text } from "react-native";
 import CustomSectionSeparator from "../customSectionSeparator";
 import ScrollToButton from "../scrollToButton";
@@ -36,14 +36,23 @@ const ReportedContentList = ({
   const flashListRef = useRef<FlashListRef<GroupedModerationItem> | null>(null);
   const { showScrollToButton, onScrollToPressed, onScroll } =
     useListScrollController(flashListRef);
+  console.log("List:", status);
+  const renderListItem = useCallback(
+    ({ item }: ListRenderItemInfo<GroupedModerationItem>) => {
+      return (
+        <ReportedContentCard
+          reportedContent={item}
+          status={status ?? "pending"}
+        />
+      );
+    },
+    [status],
+  );
 
-  const renderListItem = ({
-    item,
-  }: ListRenderItemInfo<GroupedModerationItem>) => {
-    return <ReportedContentCard reportedContent={item} />;
-  };
-
-  const itemSeparatorComponent = () => <CustomSectionSeparator />;
+  const itemSeparatorComponent = useCallback(
+    () => <CustomSectionSeparator />,
+    [],
+  );
 
   // Retrieves component to display when there are no posts to show
   const showItemOnEmptyList = useCallback(() => {
@@ -68,7 +77,7 @@ const ReportedContentList = ({
   }, []);
 
   // Returns the component to display on an empty list based on loading and post data state.
-  const listEmptyComponent = () => {
+  const listEmptyComponent = useMemo(() => {
     if (isFetching) {
       return null;
     }
@@ -77,7 +86,7 @@ const ReportedContentList = ({
       return showItemOnError();
     }
     return showItemOnEmptyList();
-  };
+  }, [isFetching, data]);
 
   const onListRefreshed = async () => {
     refetch();

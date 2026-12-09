@@ -1,5 +1,6 @@
+import { ContentStatus } from "./api";
 import { CommentPost } from "./comments";
-import { PostType } from "./posts";
+import { EventPost, PostType, TestimonyPost } from "./posts";
 
 export interface GroupedModerationItem {
   postId: number | null;
@@ -39,6 +40,13 @@ export interface UserReport {
 
 export interface AdminCommentPost extends CommentPost {
   parentPostType: PostType;
+  contentStatus: ContentStatus;
+}
+export interface AdminTestimonyPost extends TestimonyPost {
+  contentStatus: ContentStatus;
+}
+export interface AdminEventPost extends EventPost {
+  contentStatus: ContentStatus;
 }
 
 export type ReportStatus = "pending" | "resolved";
@@ -46,6 +54,8 @@ export type ReportStatus = "pending" | "resolved";
 export type Filter = "testimony" | "event" | "comment" | "all";
 
 export type SortType = "recency" | "count";
+
+export type ReportAction = "approve" | "remove";
 
 export enum ReportReason {
   Spam = "spam",

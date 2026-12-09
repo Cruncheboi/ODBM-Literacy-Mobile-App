@@ -50,7 +50,7 @@ const BlockOptionButton = ({
     if (isLoading) return;
     setIsLoading(true);
     try {
-      // await blockUser({ blockedFirebaseAuthId: authorFirebaseId }).unwrap();
+      await blockUser({ blockedFirebaseAuthId: authorFirebaseId }).unwrap();
       if (contentType === "comment") {
         bottomSheetRef.current?.dismiss();
       } else {

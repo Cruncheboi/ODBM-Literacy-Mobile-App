@@ -30,22 +30,14 @@ const ReportedContentSection = ({ content }: Props) => {
       {postType === "testimony" && <TestimonyPostDisplay post={content} />}
       {postType === "event" && <EventPostDisplay post={content} />}
       {postType === "comment" && (
-        <>
+        <View className="mb-3">
           <CommentPostDisplay post={content} />
           <LinkToParentPostButton
             postId={String(content.postId)}
             parentPostType={content.parentPostType}
           />
-        </>
-      )}
-      <CustomSectionSeparator />
-      <View className="mb-2 flex flex-row">
-        <View className="flex-1">
-          <Text className="text-xl font-semibold text-odbm-blue-600 dark:text-gray-200">
-            Reports
-          </Text>
         </View>
-      </View>
+      )}
     </>
   );
 };
